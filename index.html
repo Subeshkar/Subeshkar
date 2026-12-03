@@ -758,7 +758,7 @@ function wave(cv){
         if(a<=.02)continue;c.globalAlpha=a;c.fillStyle=h?`rgb(${ACC})`:`rgb(${ACC2})`;
         const r=(h?1.3:.7+front*.45)*(.45+u*.9);if(h){c.beginPath();c.arc(x,y,r,0,7);c.fill()}else c.fillRect(x,y,r,r)}}}
     // two eagle eyes in the V of the wings, looking at you: fierce hooded almonds that glow, follow the mouse and blink now and then
-    {const ew=mob?11:14,gap=mob?17:22,ey=(mob?sy-H*.17:H*.155)+beat*H*.004,bl=(t%6.5)<.14?Math.max(.08,Math.abs((t%6.5)-.07)/.07):1;
+    {const ew=mob?11:14,gap=mob?30:50,ey=(mob?sy-H*.17:H*.155)+beat*H*.004,bl=(t%6.5)<.14?Math.max(.08,Math.abs((t%6.5)-.07)/.07):1;
       for(const sd of[-1,1]){const cx=sx+sd*gap;c.save();c.translate(cx,ey);c.scale(sd,1);
         const g=c.createRadialGradient(0,0,0,0,0,ew*2.6);g.addColorStop(0,`rgba(${ACC},.28)`);g.addColorStop(1,`rgba(${ACC},0)`);c.globalAlpha=1;c.fillStyle=g;c.beginPath();c.arc(0,0,ew*2.6,0,7);c.fill();
         c.scale(1,bl);const P=new Path2D();P.moveTo(-ew*.95,ew*.12);P.quadraticCurveTo(-ew*.1,-ew*.12,ew,-ew*.42);P.quadraticCurveTo(ew*.7,ew*.55,-ew*.1,ew*.5);P.quadraticCurveTo(-ew*.7,ew*.45,-ew*.95,ew*.12);P.closePath();
