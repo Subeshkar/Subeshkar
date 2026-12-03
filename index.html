@@ -37,7 +37,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 @media(max-width:760px){.links{display:none}}
 
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden}
-#hz{position:absolute;inset:0;width:100%;height:100%}
+#hz,#hzw{position:absolute;inset:0;width:100%;height:100%}#hzw{pointer-events:none}
 .hero .wrap{position:relative;width:100%;padding-block:0 9vh}
 .hero{align-items:flex-start;min-height:0}.hero .wrap{padding-block:clamp(100px,13vh,140px) clamp(170px,24vh,240px)}
 .hero h1{font-size:clamp(52px,10.5vw,168px);line-height:.92;letter-spacing:-.055em}
@@ -507,7 +507,7 @@ section{position:relative}
 </div><div class="mmenu" id="mmenu" hidden><a href="https://dioma.life/signup/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M8.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M22 11h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sign up</span></a><a href="https://dioma.life/signup/?mode=in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sign in</span></a><a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>How it works</span></a><a href="#day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Your day</span></a><a href="#students" data-go="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Students</span></a><a href="#students" data-go="money"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Wealth</span></a><a href="#you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Knows you</span></a><a href="#feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Feed</span></a><a href="#connect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l1-1a4.2 4.2 0 0 1 6 6l-1 1M14 18l-1 1a4.2 4.2 0 0 1-6-6l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Connect</span></a><a href="#plans"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8M7.5 7.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pricing</span></a></div></nav>
 
 <header class="hero" id="top">
-  <canvas id="hz" aria-hidden="true"></canvas>
+  <canvas id="hz" aria-hidden="true"></canvas><canvas id="hzw" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="mono rv" style="margin-bottom:26px">Personal AI · Students and professionals · Dubai</div>
     <h1 class="rv">An AI that<br>knows <span class="acc">you.</span></h1>
@@ -740,11 +740,10 @@ function wave(cv){
     NC=Math.round(W/(W<700?5:6));NR=W<700?26:38;hot=Array.from({length:NC*NR},()=>Math.random()<.06?Math.random()*6+1:0)}
   addEventListener('pointermove',e=>{tx=e.clientX/W-.5;ty=e.clientY/H-.5},{passive:true});
   function draw(now){const t=(now-t0)/1000;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
-    c.fillStyle='#000';c.fillRect(0,0,W,H);
-    for(const s of stars){c.globalAlpha=s.a*(.6+.4*Math.sin(t*.8+s.p));c.fillStyle='#fff';c.fillRect(s.x,s.y,s.r,s.r)}
+    c.clearRect(0,0,W,H);
     const mob=W<700,top=H*(mob?.46:.34)+my*18,bot=H*(mob?1.02:1.08),lean=mx*.06;
     for(let k=0;k<NR;k++){const d=k/(NR-1);
-      for(let i=0;i<NC;i++){const u=i/(NC-1),x=u*W;
+      for(let i=0;i<NC;i++){const u=((i/NC-t*.012)%1+1)%1,x=u*W;
         // front edge rises from bottom-left to the far top-right; the band gets thinner as it goes away
         const curve=bot-(bot-top)*Math.pow(u,.55)-lean*H*(u-.5);
         const thick=H*(mob?.30:.36)*(1-u*.88);
@@ -759,7 +758,8 @@ function wave(cv){
     if(!RM)requestAnimationFrame(draw)}
   size();addEventListener('resize',()=>{size();if(RM)draw(performance.now())});requestAnimationFrame(draw);
 }
-wave($('#hz'));
+horizon($('#hz'),{x:.5,y:.93,ym:.97,r:.7,top:.9});
+wave($('#hzw'));
 horizon($('#hz2'),{x:.5,y:.84,r:.55,top:.8});
 
 const DAYS={
