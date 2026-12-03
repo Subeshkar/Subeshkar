@@ -737,20 +737,20 @@ function wave(cv){
   const c=cv.getContext('2d');let W,H,t0=performance.now(),stars=[],hot=[],mx=0,my=0,tx=0,ty=0,NC,NR;
   function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
     stars=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H*.55,r:Math.random()*.8+.3,a:Math.random()*.5+.1,p:Math.random()*6}));
-    NC=Math.round(W/(W<700?3.6:3.4));NR=W<700?48:72;hot=Array.from({length:NC*NR},()=>Math.random()<.018?Math.random()*6+1:0)}
+    NC=Math.round(W/(W<700?2.4:2.2));NR=W<700?48:72;hot=Array.from({length:NC*NR},()=>Math.random()<.018?Math.random()*6+1:0)}
   addEventListener('pointermove',e=>{tx=e.clientX/W-.5;ty=e.clientY/H-.5},{passive:true});
   function draw(now){const t=(now-t0)/1000;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
     c.clearRect(0,0,W,H);
-    const mob=W<700,top=H*(mob?.52:.30)+my*18,bot=H*(mob?1.0:.97),lean=mx*.06;
+    const mob=W<700,top=H*(mob?.42:.22)+my*18,sx=W*.5+Math.sin(t*.15)*W*.02,sy=H*(mob?.97:.93),lean=mx*.06;
     for(let k=0;k<NR;k++){const d=k/(NR-1);
-      for(let i=0;i<NC;i++){const u=((i/NC-t*.006)%1+1)%1,x=u*W;
+      for(let i=0;i<NC;i++){const u=((i/NC+t*.006)%1+1)%1,x=sx+u*(W*1.02-sx);
         // front edge rises from bottom-left to the far top-right; the band gets thinner as it goes away
-        const curve=bot-(bot-top)*Math.pow(u,.62)-lean*H*(u-.5);
-        const thick=H*(mob?.55:.75)*Math.pow(1-u,1.6)+H*.01;
+        const curve=sy-(sy-top)*Math.pow(u,.7)-lean*H*u;
+        const thick=H*(mob?.5:.6)*Math.pow(u,.55)*Math.pow(1-u,1.3)+H*.004;
         let y=curve+d*thick;
         y+=Math.sin(u*7-t*.45+d*2)*H*.014*(1-u*.7)+Math.sin(u*15+t*.6-d*3)*H*.003*(1-u);
         if(y<-3||y>H+3)continue;
-        const front=1-d,edge=Math.min(1,u*14)*Math.min(1,(1-u)*10),h=hot[k*NC+i];
+        const front=1-d,edge=Math.min(1,u*25)*Math.min(1,(1-u)*10)*(1+.8*Math.max(0,1-u*6)),h=hot[k*NC+i];
         const a=edge*(h?.35+.45*Math.sin(t*.9+h*3):(.08+.6*Math.pow(front,4))*(1-u*.35));
         if(a<=.02)continue;c.globalAlpha=a;c.fillStyle=h?`rgb(${ACC})`:`rgb(${ACC2})`;
         const r=(h?1.3:.7+front*.45)*(1-u*.35);if(h){c.beginPath();c.arc(x,y,r,0,7);c.fill()}else c.fillRect(x,y,r,r)}}
