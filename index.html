@@ -42,7 +42,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .hero{align-items:flex-start;min-height:0}.hero .wrap{padding-block:clamp(100px,13vh,140px) clamp(170px,24vh,240px)}
 .hero h1{font-size:clamp(52px,10.5vw,168px);line-height:.92;letter-spacing:-.055em}
 .hero .sub{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:28px;margin-top:40px}
-.hero .sub p{max-width:440px;color:var(--dim);font-size:18px}
+.hero .sub p{max-width:440px;color:var(--dim);font-size:18px;text-shadow:0 0 18px #000,0 0 6px #000}
 .hero .sub p b{color:var(--fg);font-weight:400}
 .ctas{display:flex;gap:10px;flex-wrap:wrap}
 
@@ -732,27 +732,29 @@ function horizon(cv,opt){
     if(!RM)requestAnimationFrame(draw)}
   size();addEventListener('resize',()=>{size();if(RM)draw(performance.now())});requestAnimationFrame(draw);
 }
-// Hero: data streams rise out of the sunrise and fan out upward (lines with small glowing packets), leaning toward the mouse.
+// Hero: a living band of points that sweeps up across the screen like a horizon, ripples, and leans toward the mouse.
 function wave(cv){
-  const c=cv.getContext('2d');let W,H,t0=performance.now(),P=[],mx=0,tx=0,last=0;
-  function spawn(p,born){const side=Math.random()<.5?-1:1,spread=Math.pow(Math.random(),.8)*1.25;
-    p.a=-Math.PI/2+side*spread;p.bend=side*(.15+Math.random()*.35);p.v=(W<700?.55:.75)*(60+Math.random()*120);p.r=Math.random()*14;p.len=18+Math.random()*60;
-    p.hot=Math.random()<.18;p.w=p.hot?1.4:.9;p.life=0;p.max=2.5+Math.random()*4;p.born=born;return p}
+  const c=cv.getContext('2d');let W,H,t0=performance.now(),stars=[],hot=[],mx=0,my=0,tx=0,ty=0,NC,NR;
   function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
-    const n=W<700?70:150;P=Array.from({length:n},()=>{const p=spawn({},0);p.life=Math.random()*p.max;return p})}
-  addEventListener('pointermove',e=>{tx=e.clientX/W-.5},{passive:true});
-  function at(p,cx,cy,l){const r=p.r+p.v*l,a=p.a+p.bend*(r/(H*.9))+mx*.25;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r*.9]}
-  function draw(now){const t=(now-t0)/1000,dt=Math.min(.05,t-last);last=t;mx+=(tx-mx)*.05;
+    stars=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H*.55,r:Math.random()*.8+.3,a:Math.random()*.5+.1,p:Math.random()*6}));
+    NC=Math.round(W/(W<700?3.6:3.4));NR=W<700?48:72;hot=Array.from({length:NC*NR},()=>Math.random()<.045?Math.random()*6+1:0)}
+  addEventListener('pointermove',e=>{tx=e.clientX/W-.5;ty=e.clientY/H-.5},{passive:true});
+  function draw(now){const t=(now-t0)/1000;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
     c.clearRect(0,0,W,H);
-    const cx=W*.5+Math.sin(t*.15)*W*.02,cy=H*(W<700?.97:.93);
-    c.lineCap='round';
-    for(const p of P){p.life+=dt;if(p.life>p.max)spawn(p,t);
-      const k=p.life/p.max,fade=Math.min(1,p.life*3)*(1-k)*(1-k);
-      const [x1,y1]=at(p,cx,cy,p.life),[x0,y0]=at(p,cx,cy,Math.max(0,p.life-p.len/p.v));
-      if(y1<-10)continue;
-      const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,`rgba(${p.hot?ACC:ACC2},0)`);g.addColorStop(1,`rgba(${p.hot?ACC:ACC2},${(p.hot?.95:.6)*fade})`);
-      c.strokeStyle=g;c.lineWidth=p.w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
-      if(p.hot){c.globalAlpha=fade;c.fillStyle=`rgb(${ACC})`;c.beginPath();c.arc(x1,y1,1.6,0,7);c.fill();c.globalAlpha=1}}
+    const mob=W<700,top=H*(mob?.52:.30)+my*18,bot=H*(mob?1.0:.97),lean=mx*.06;
+    for(let k=0;k<NR;k++){const d=k/(NR-1);
+      for(let i=0;i<NC;i++){const u=((i/NC-t*.012)%1+1)%1,x=u*W;
+        // front edge rises from bottom-left to the far top-right; the band gets thinner as it goes away
+        const curve=bot-(bot-top)*Math.pow(u,.62)-lean*H*(u-.5);
+        const thick=H*(mob?.55:.75)*Math.pow(1-u,1.6)+H*.01;
+        let y=curve+d*thick;
+        y+=Math.sin(u*9-t*.9+d*2.4)*H*.018*(1-u*.7)+Math.sin(u*23+t*1.4-d*5)*H*.006*(1-u);
+        if(y<-3||y>H+3)continue;
+        const front=1-d,edge=Math.min(1,u*14)*Math.min(1,(1-u)*10),h=hot[k*NC+i];
+        const a=edge*(h?.5+.5*Math.sin(t*2+h*3):(.10+.75*Math.pow(front,3))*(1-u*.3));
+        if(a<=.02)continue;c.globalAlpha=a;c.fillStyle=h?`rgb(${ACC})`:`rgb(${ACC2})`;
+        const r=(h?1.7:.9+front*.7)*(1-u*.4);c.fillRect(x,y,h?r*2.2:r,r)}}
+    c.globalAlpha=1;
     if(!RM)requestAnimationFrame(draw)}
   size();addEventListener('resize',()=>{size();if(RM)draw(performance.now())});requestAnimationFrame(draw);
 }
