@@ -742,12 +742,14 @@ function wave(cv){
   function draw(now){const t=(now-t0)/1000;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
     c.clearRect(0,0,W,H);
     const mob=W<700,top=H*(mob?.42:.22)+my*18,sx=W*.5+Math.sin(t*.15)*W*.02,sy=H*(mob?.97:.93),lean=mx*.06;
+    // eagle: a slow wingbeat (down stroke quicker than the lift), wing tips curl up like flight feathers
+    const ph=t*1.6,beat=Math.sin(ph)+.25*Math.sin(2*ph),fl=beat*H*(mob?.06:.09);
     for(const sd of [1,-1]){const reach=sd>0?W*1.02-sx:sx+W*.02,ho=sd>0?0:NC*NR;
     for(let k=0;k<NR;k++){const d=k/(NR-1);
       for(let i=0;i<NC;i++){const u=((i/NC+t*.006)%1+1)%1,x=sx+sd*u*reach;
         // front edge rises from bottom-left to the far top-right; the band gets thinner as it goes away
-        const curve=sy-(sy-top)*Math.pow(u,.7)-sd*lean*H*u;
-        const thick=H*(mob?.32:.42)*Math.pow(u,1.15)+H*.003;
+        const curve=sy-(sy-top)*Math.pow(u,.7)-sd*lean*H*u-fl*Math.pow(u,1.6)-H*.05*Math.pow(u,4)*(1.2-beat*.4);
+        const thick=H*(mob?.32:.42)*Math.pow(u,1.15)*(1-beat*.12)+H*.003;
         let y=curve+d*thick;
         y+=Math.sin(u*7-t*.45+d*2)*H*.014*(1-u*.7)+Math.sin(u*15+t*.6-d*3)*H*.003*(1-u);
         if(y<-3||y>H+3)continue;
